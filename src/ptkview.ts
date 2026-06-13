@@ -86,7 +86,7 @@ class ToggleEmbedViewPlugin {
     //   console.log('render',sel.from>=from, sel.to<to, sel.from, sel.to,from,to)
       // 光标不在范围内：替换为自定义预览
       const widget = new CustomEmbedWidget(match[0], filePath, subPath);
-      const deco = Decoration.replace({ widget, block:false });
+      const deco = Decoration.replace({ widget});
       builder.add(to, to, deco);
     }
 
