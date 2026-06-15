@@ -1,6 +1,5 @@
 import {TFile,  FileView , WorkspaceLeaf } from "obsidian";
-import {openPtk} from "ptk/basket/openptk"
-import {enableAccelon23Features} from 'ptk/basket/features'
+import {openPtkObsidian} from './ptkfetch'
 const VIEW_TYPE_PTK = "ptk-custom-view";
 const PTK_VIEW_DISPLAY_NAME = "PTK 文档";
 export class PtkCustomView extends FileView  {
@@ -14,9 +13,9 @@ export class PtkCustomView extends FileView  {
     return ''
   }
 
-  override clear(){
-
-  }
+  //override clear(){
+//
+//  }
   // 视图唯一标识
   override getViewType(): string {
     return VIEW_TYPE_PTK;
@@ -33,10 +32,10 @@ export class PtkCustomView extends FileView  {
    */
 
   override async onLoadFile(file: TFile): Promise<void> {
-    const rawBytes = await this.app.vault.readBinary(file);
-    const filename=file.path.match(/([a-z\-_]+)\.ptk$/)[1];
-    const ptk=await openPtk(filename,rawBytes);
-    enableAccelon23Features(ptk);
+    const filename=(file.path.match(/([a-z\-_]+)\.ptk$/)||[])[1];
+    const ptk=openPtkObsidian(this.app.vault,filename)
+    if (!ptk) return ;
+
     const t=await ptk.fetchAddress('bk#agmm.ck#m1.n1')
     this.render(t);
   }
@@ -53,6 +52,6 @@ export class PtkCustomView extends FileView  {
   // 视图卸载清理
   onDestroy(): void {
     this.file = null;
-    super.onDestroy();
+    //super.onDestroy();
   }
 }

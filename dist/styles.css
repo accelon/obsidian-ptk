@@ -1,6 +1,6 @@
 .custom-ptk-preview {
   display: inline-block !important;
-  white-space: nowrap !important;
+  /* white-space: nowrap !important; */
   margin: 0px 0px !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
