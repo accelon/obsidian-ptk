@@ -9,7 +9,7 @@ import {
 } from "@codemirror/view";
 import { RangeSetBuilder } from "@codemirror/state";
 import { ptkFetch } from "ptkfetch";
-
+const widgetDomMap = new WeakMap<HTMLElement, boolean>();
 
 // 匹配语法：![[文件名.ptk#参数]]
 const EMBED_REG = /!\[\[([^\]]+)\]\]/g;
@@ -38,18 +38,32 @@ class CustomEmbedWidget extends WidgetType {
   toDOM(): HTMLElement {
     const el = document.createElement("span");
     el.className = "custom-ptk-preview";
+    console.log('todom')
+    // 关键：同一容器只渲染一次真实内容
+    if (widgetDomMap.has(el)) {
+      
+      // 第二次（layout pass）返回空容器，不渲染内容
+      return el;
+    }
+    widgetDomMap.set(el, true);
+
     // 自定义渲染逻辑，可根据 filePath / subPath 拓展
     //el.style.display = "inline-block";
     // el.style.verticalAlign = "middle";
     // el.style.whiteSpace = "nowrap";
     //el.style.margin = "0px 0px";
-
     this.loadContentAsync(this.app,el,this.filePath,this.subPath);
     return el;
   }
   async loadContentAsync(app:App,el:HTMLElement,filePath:string,subPath:string){
-    el.innerText =(await ptkFetch(app.vault, filePath,subPath)).join('');
+    el.innerText =(await ptkFetch(app.vault, filePath,subPath)).join('')+'-EDITING';
   }
+  destroy(dom:HTMLElement){
+    dom.innerHTML = ""; // 彻底清空，防止切模式残留
+    widgetDomMap.delete(dom); // 清除去重标记
+    super.destroy(dom);
+  }
+
 }
 
 

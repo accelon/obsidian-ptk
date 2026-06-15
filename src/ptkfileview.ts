@@ -1,5 +1,5 @@
 import {TFile,  FileView , WorkspaceLeaf } from "obsidian";
-import {openPtkObsidian} from './ptkfetch'
+import {ptkFetch} from './ptkfetch'
 const VIEW_TYPE_PTK = "ptk-custom-view";
 const PTK_VIEW_DISPLAY_NAME = "PTK 文档";
 export class PtkCustomView extends FileView  {
@@ -33,20 +33,14 @@ export class PtkCustomView extends FileView  {
 
   override async onLoadFile(file: TFile): Promise<void> {
     const filename=(file.path.match(/([a-z\-_]+)\.ptk$/)||[])[1];
-    const ptk=openPtkObsidian(this.app.vault,filename)
-    if (!ptk) return ;
-
-    const t=await ptk.fetchAddress('bk#agmm.ck#m1.n1')
-    this.render(t);
+    const text=await ptkFetch( this.app.vault,filename,'bk#agmm.ck#m1.n1')
+    this.contentEl.style.userSelect = 'text';
+    this.contentEl.empty();
+    this.contentEl.createEl("pre", { text });
   }
 
   override async onOpen(): Promise<void> {
 
-  }
-  private render(content: string) {
-    this.contentEl.style.userSelect = 'text';
-    this.contentEl.empty();
-    this.contentEl.createEl("pre", { text: 'hi' });
   }
   
   // 视图卸载清理
